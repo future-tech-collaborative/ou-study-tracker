@@ -19,7 +19,7 @@ Command line tool  →  Python backend  →  Web frontend  →  Full application
 ## Choose Your Challenge
 
 ### 🟢 Beginner Challenge
-**Best for:** TM111 students, first project, new to Python
+**Best for:** TM112 students, first project, new to Python
 **You will build:** A simple Python command line study tracker
 **You will learn:** Variables, loops, input, if/else, lists
 **Time:** One evening
@@ -29,7 +29,7 @@ Command line tool  →  Python backend  →  Web frontend  →  Full application
 ---
 
 ### 🔵 Intermediate Challenge
-**Best for:** TM111 complete, comfortable with functions
+**Best for:** TM112 complete, comfortable with functions
 **You will build:** A full-featured Python study tracker with data persistence
 **You will learn:** Functions, dictionaries, JSON, file handling, error handling
 **Time:** One week
