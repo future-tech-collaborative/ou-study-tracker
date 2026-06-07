@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OU Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #262b3d;
+    --accent: #4f7cff;
+    --accent2: #7c5cff;
+    --green: #36d399;
+    --amber: #fbbd23;
+    --red: #f87272;
+    --text: #e8eaf0;
+    --text2: #8b91a8;
+    --text3: #4a5068;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(79,124,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(124,92,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Layout */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: 64px 1fr;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,15,20,0.8);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+  }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(54,211,153,0.1);
+    border: 1px solid rgba(54,211,153,0.2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--green);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(13,15,20,0.4);
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .nav-section {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 12px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    color: var(--text2);
+    text-decoration: none;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: rgba(79,124,255,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(79,124,255,0.15);
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.8;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  /* Main content */
+  .main {
+    padding: 32px;
+    overflow-y: auto;
+    animation: fadeUp 0.5s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header {
+    margin-bottom: 32px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .page-subtitle span {
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .stat-delta {
+    font-size: 12px;
+    color: var(--green);
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-delta.down { color: var(--red); }
+
+  /* Content grid */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+
+  .card-action {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    transition: opacity 0.15s;
+  }
+
+  .card-action:hover { opacity: 0.7; }
+
+  .card-body { padding: 20px 24px; }
+
+  /* Module progress */
+  .module-list { display: flex; flex-direction: column; gap: 20px; }
+
+  .module-item {}
+
+  .module-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .module-info { display: flex; align-items: center; gap: 10px; }
+
+  .module-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .module-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .module-full {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .module-hours {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .module-hours span { color: var(--text); }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 2px;
+  }
+
+  /* Session log */
+  .session-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .session-item {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    cursor: default;
+  }
+
+  .session-item:hover { background: var(--surface2); }
+
+  .session-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .session-info {}
+
+  .session-module {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .session-notes {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .session-meta {
+    text-align: right;
+  }
+
+  .session-duration {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 2px;
+  }
+
+  .session-date {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* Goals card */
+  .goal-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .goal-item {}
+
+  .goal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .goal-module {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .goal-progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .goal-progress-text span { color: var(--text); }
+
+  .goal-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .goal-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .goal-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Log session button */
+  .log-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s, transform 0.15s;
+    box-shadow: 0 4px 20px rgba(79,124,255,0.25);
+  }
+
+  .log-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .log-btn:active { transform: translateY(0); }
+
+  /* Week calendar */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .week-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    transition: all 0.2s;
+  }
+
+  .week-dot.studied {
+    background: rgba(54,211,153,0.15);
+    border-color: rgba(54,211,153,0.3);
+    color: var(--green);
+  }
+
+  .week-dot.today {
+    background: rgba(79,124,255,0.15);
+    border-color: rgba(79,124,255,0.4);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .week-dot.studied.today {
+    background: linear-gradient(135deg, rgba(54,211,153,0.2), rgba(79,124,255,0.2));
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 480px;
+    transform: translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .modal-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 28px;
+  }
+
+  .form-group { margin-bottom: 20px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-select { cursor: pointer; }
+
+  .form-textarea {
+    resize: none;
+    height: 80px;
+    line-height: 1.5;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .duration-input {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .duration-input input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .duration-input input:focus { border-color: var(--accent); }
+
+  .duration-unit {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s;
+    box-shadow: 0 4px 20px rgba(79,124,255,0.3);
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    padding: 13px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text);
+    z-index: 300;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+
+  /* Chart */
+  .chart-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    padding: 0 4px;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 2px 2px;
+    transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 4px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.15s;
+  }
+
+  .chart-bar:hover { opacity: 1; }
+
+  .chart-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* Responsive hint */
+  @media (max-width: 1100px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-mark">ST</div>
+      <div>
+        <div class="logo-text">StudyTracker</div>
+        <div class="logo-sub">OU Computing & IT</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="streak-badge">
+        🔥 <span id="streak-count">5</span> day streak
+      </div>
+      <button class="log-btn" onclick="openModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Log Session
+      </button>
+      <div class="avatar">N</div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="nav-section">Navigation</div>
+    <a class="nav-item active" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12,6 12,12 16,14"/></svg>
+      Sessions
+      <span class="nav-badge">14</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+      Progress
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Goals
+    </a>
+
+    <div class="nav-section" style="margin-top: 8px;">Modules</div>
+    <a class="nav-item" href="#">
+      <div style="width:8px;height:8px;border-radius:50%;background:#4f7cff;flex-shrink:0"></div>
+      TM111
+    </a>
+    <a class="nav-item" href="#">
+      <div style="width:8px;height:8px;border-radius:50%;background:#7c5cff;flex-shrink:0"></div>
+      TM112
+    </a>
+    <a class="nav-item" href="#">
+      <div style="width:8px;height:8px;border-radius:50%;background:#36d399;flex-shrink:0"></div>
+      TM254
+    </a>
+    <a class="nav-item" href="#">
+      <div style="width:8px;height:8px;border-radius:50%;background:#fbbd23;flex-shrink:0"></div>
+      TM111
+    </a>
+
+    <div style="margin-top: auto; padding: 12px;">
+      <a class="nav-item" href="#" style="color: var(--text3);">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Settings
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-header">
+      <h1 class="page-title">Good morning, Nicolette</h1>
+      <p class="page-subtitle">Week 23 · <span>3 modules active</span> · Last session 2 hours ago</p>
+    </div>
+
+    <!-- Week view -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <span class="card-title">This Week</span>
+        <span class="card-action">View calendar →</span>
+      </div>
+      <div class="card-body">
+        <div class="week-grid">
+          <div class="week-day">
+            <div class="week-label">Mon</div>
+            <div class="week-dot studied">✓</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Tue</div>
+            <div class="week-dot studied">✓</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Wed</div>
+            <div class="week-dot studied">✓</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Thu</div>
+            <div class="week-dot studied">✓</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Fri</div>
+            <div class="week-dot studied today">✓</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Sat</div>
+            <div class="week-dot">—</div>
+          </div>
+          <div class="week-day">
+            <div class="week-label">Sun</div>
+            <div class="week-dot">—</div>
+          </div>
+        </div>
+
+        <!-- Mini chart -->
+        <div class="chart-container" id="weekChart">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Hours</div>
+        <div class="stat-value" id="total-hours">47</div>
+        <div class="stat-unit">hours this month</div>
+        <div class="stat-delta">↑ +8h vs last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sessions</div>
+        <div class="stat-value">14</div>
+        <div class="stat-unit">logged total</div>
+        <div class="stat-delta">↑ +3 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value" id="streak-val">5</div>
+        <div class="stat-unit">days in a row</div>
+        <div class="stat-delta">🔥 Personal best</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Goals Met</div>
+        <div class="stat-value">2</div>
+        <div class="stat-unit">of 3 this week</div>
+        <div class="stat-delta down">↓ TM254 behind</div>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+      <!-- Module Progress -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Module Progress</span>
+          <span class="card-action">All modules →</span>
+        </div>
+        <div class="card-body">
+          <div class="module-list" id="module-list"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar cards -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Weekly Goals -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Weekly Goals</span>
+            <span class="card-action">Edit →</span>
+          </div>
+          <div class="card-body">
+            <div class="goal-list" id="goal-list"></div>
+          </div>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Sessions</span>
+            <span class="card-action">View all →</span>
+          </div>
+          <div class="card-body" style="padding: 12px;">
+            <div class="session-list" id="session-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Log Session Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 class="modal-title">Log a Session</h2>
+    <p class="modal-sub">Record what you studied and for how long.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Module</label>
+        <select class="form-select" id="modal-module">
+          <option value="TM111">TM111 — Intro to Computing</option>
+          <option value="TM112">TM112 — Intro to Computing II</option>
+          <option value="TM254">TM254 — IT Systems</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <div class="duration-input">
+          <input type="number" id="modal-duration" placeholder="60" min="1" max="480">
+          <div class="duration-unit">min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="modal-notes" placeholder="What did you cover? (optional)"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="logSession()">Save Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Session logged successfully</span>
+</div>
+
+<script>
+  // ── Data ────────────────────────────────────────────────────────────────────
+  const modules = [
+    { code: "TM111", name: "Introduction to Computing", color: "#4f7cff", hours: 18.5, goal: 20 },
+    { code: "TM112", name: "Introduction to Computing II", color: "#7c5cff", hours: 12, goal: 15 },
+    { code: "TM254", name: "IT Systems: The Big Picture", color: "#36d399", hours: 8.5, goal: 12 },
+    { code: "TM470", name: "Project (future)", color: "#fbbd23", hours: 0, goal: 0 },
+  ];
+
+  const sessions = [
+    { module: "TM254", notes: "SQL basics and joins", duration: 60, date: "Today", color: "#36d399" },
+    { module: "TM111", notes: "File handling — read/write", duration: 45, date: "Yesterday", color: "#4f7cff" },
+    { module: "TM254", notes: "Database design principles", duration: 75, date: "2 days ago", color: "#36d399" },
+    { module: "TM112", notes: "OOP concepts", duration: 90, date: "3 days ago", color: "#7c5cff" },
+    { module: "TM111", notes: "Functions and scope", duration: 60, date: "4 days ago", color: "#4f7cff" },
+  ];
+
+  const goals = [
+    { module: "TM111", current: 3.2, target: 5, color: "#4f7cff" },
+    { module: "TM112", current: 2.5, target: 4, color: "#7c5cff" },
+    { module: "TM254", current: 1.8, target: 4, color: "#36d399" },
+  ];
+
+  const weekData = [90, 145, 75, 120, 60, 0, 0];
+  const weekDays = ["M", "T", "W", "T", "F", "S", "S"];
+
+  // ── Render ───────────────────────────────────────────────────────────────────
+  function renderModules() {
+    const el = document.getElementById("module-list");
+    const max = Math.max(...modules.map(m => m.hours));
+    el.innerHTML = modules.filter(m => m.goal > 0).map(m => {
+      const pct = Math.min(Math.round((m.hours / m.goal) * 100), 100);
+      return `
+        <div class="module-item">
+          <div class="module-top">
+            <div class="module-info">
+              <div class="module-dot" style="background:${m.color}"></div>
+              <div>
+                <div class="module-name">${m.code}</div>
+                <div class="module-full">${m.name}</div>
+              </div>
+            </div>
+            <div class="module-hours"><span>${m.hours}h</span> / ${m.goal}h target</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${m.color}99,${m.color})"></div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderSessions() {
+    const el = document.getElementById("session-list");
+    el.innerHTML = sessions.map(s => `
+      <div class="session-item">
+        <div class="session-dot" style="background:${s.color}20;color:${s.color}">${s.module.slice(0,2)}</div>
+        <div class="session-info">
+          <div class="session-module">${s.module}</div>
+          <div class="session-notes">${s.notes}</div>
+        </div>
+        <div class="session-meta">
+          <div class="session-duration">${s.duration}m</div>
+          <div class="session-date">${s.date}</div>
+        </div>
+      </div>`).join("");
+  }
+
+  function renderGoals() {
+    const el = document.getElementById("goal-list");
+    el.innerHTML = goals.map(g => {
+      const pct = Math.min(Math.round((g.current / g.target) * 100), 100);
+      const status = pct >= 100 ? "✓ Complete" : pct >= 60 ? "On track" : "Needs attention";
+      return `
+        <div class="goal-item">
+          <div class="goal-top">
+            <div class="goal-module">${g.module}</div>
+            <div class="goal-progress-text"><span>${g.current}h</span> / ${g.target}h</div>
+          </div>
+          <div class="goal-track">
+            <div class="goal-fill" style="width:${pct}%;background:linear-gradient(90deg,${g.color}88,${g.color})"></div>
+          </div>
+          <div class="goal-label">${pct}% · ${status}</div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderChart() {
+    const el = document.getElementById("weekChart");
+    const max = Math.max(...weekData);
+    el.innerHTML = weekData.map((val, i) => {
+      const h = max > 0 ? Math.max((val / max) * 68, val > 0 ? 8 : 4) : 4;
+      const colors = ["#4f7cff","#7c5cff","#4f7cff","#36d399","#4f7cff","#262b3d","#262b3d"];
+      return `
+        <div class="chart-bar-wrap">
+          <div class="chart-bar" style="height:${h}px;background:${colors[i]}" title="${val} min"></div>
+          <div class="chart-day">${weekDays[i]}</div>
+        </div>`;
+    }).join("");
+  }
+
+  // ── Modal ────────────────────────────────────────────────────────────────────
+  function openModal() {
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("open");
+    document.getElementById("modal-duration").value = "";
+    document.getElementById("modal-notes").value = "";
+  }
+
+  function logSession() {
+    const module = document.getElementById("modal-module").value;
+    const duration = document.getElementById("modal-duration").value || "60";
+    const notes = document.getElementById("modal-notes").value || "—";
+
+    // Add to sessions array
+    const colors = { TM111: "#4f7cff", TM112: "#7c5cff", TM254: "#36d399", other: "#fbbd23" };
+    sessions.unshift({
+      module, notes, duration: parseInt(duration),
+      date: "Just now", color: colors[module] || "#4f7cff"
+    });
+
+    closeModal();
+    renderSessions();
+    showToast(`${duration} min session on ${module} saved`);
+
+    // Update streak
+    const streak = parseInt(document.getElementById("streak-count").textContent) + 0;
+    document.getElementById("streak-count").textContent = streak;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    document.getElementById("toast-msg").textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  // Close modal on overlay click
+  document.getElementById("modal").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  renderModules();
+  renderSessions();
+  renderGoals();
+  renderChart();
+</script>
+</body>
+</html>
